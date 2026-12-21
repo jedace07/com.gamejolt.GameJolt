@@ -3,6 +3,9 @@
 # The client's own loader keeps it updated in the app's data directory.
 set -euo pipefail
 
+# Linux x86-64 installer for Game Jolt 1.39.4. The signed URL changes daily.
+build_id=1621830
+sha256=43c34c7f26b2c6d69236415349d135539624b4cadf230bf46a0a62b16527e564
 api=https://gamejolt.com/site-api
 client_dir="${XDG_DATA_HOME:-$HOME/.local/share}/game-jolt-client"
 loader="$client_dir/game-jolt-client"
@@ -21,18 +24,7 @@ fail() {
 }
 
 download_client() {
-	local staging=$1 build_info build_id expected_size download_url archive
-
-	build_info=$(curl -fsSL --retry 3 "$api/web/landing/app" |
-		python3 -I -c '
-import json, sys
-builds = json.load(sys.stdin)["payload"]["packageData"]["builds"]
-linux = [b for b in builds if b["primary_file"]["filename"] == "gamejoltclient.tar.gz"]
-if len(linux) != 1:
-    sys.exit("Expected one Linux client build, found %d" % len(linux))
-print(linux[0]["id"], linux[0]["primary_file"]["filesize"])
-') || return 1
-	read -r build_id expected_size <<<"$build_info"
+	local staging=$1 download_url archive
 
 	download_url=$(curl -fsSL --retry 3 -X POST -H 'Content-Type: application/json' -d '{}' \
 		"$api/web/discover/games/builds/get-download-url/$build_id" |
@@ -45,8 +37,8 @@ print(url)
 ') || return 1
 
 	archive="$staging/gamejoltclient.tar.gz"
-	curl -fL --retry 3 -o "$archive" "$download_url" || return 1
-	[ "$(stat -c %s "$archive")" = "$expected_size" ] || return 1
+	curl -fL --proto =https --retry 3 -o "$archive" "$download_url" || return 1
+	printf '%s  %s\n' "$sha256" "$archive" | sha256sum --check --status || return 1
 
 	tar -xzf "$archive" -C "$staging" --no-same-owner || return 1
 	rm "$archive"

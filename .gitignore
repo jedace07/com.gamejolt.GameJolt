@@ -1,4 +1,9 @@
+# SPDX-FileCopyrightText: 2026 jedace07
+# SPDX-License-Identifier: Apache-2.0
+
 /.flatpak-builder/
 /builddir/
 /gamejoltclient.tar.gz
 /repo/
+/com.gamejolt.GameJolt.flatpak
+/game-jolt-installer-*.tar.gz

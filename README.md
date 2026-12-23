@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 jedace07
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Game Jolt Flatpak
 
 An unofficial Flatpak wrapper for the official Game Jolt desktop client on Linux x86-64.
@@ -10,7 +15,31 @@ first launch, checks its SHA-256 digest and unpacks it into the app's data direc
 client's own loader keeps itself updated, as it does in a native install.
 
 The Flatpak itself contains only the launcher script, desktop entry, metainfo,
-icon and license. It has no binaries.
+icon and license files. It has no binaries.
+
+## Installer releases
+
+Each [release](https://github.com/jedace07/com.gamejolt.GameJolt/releases)
+includes an archive for Flatpak packagers with the launcher script and its
+license. The installer and the Game Jolt client have separate version numbers.
+
+To reproduce an installer archive from a release tag, run the following
+commands with the matching version.
+
+```sh
+version=1.0.2
+git archive --format=tar.gz -o "game-jolt-installer-$version.tar.gz" \
+  "v$version" game-jolt-client.sh LICENSES/Apache-2.0.txt
+```
+
+## Licensing
+
+The installer, original Flatpak packaging files and documentation use the
+[Apache License 2.0](LICENSE). The AppStream metadata uses
+[CC0 1.0](LICENSES/CC0-1.0.txt). The Game Jolt client, artwork and third-party
+components remain under their respective upstream terms.
+
+Run `reuse lint` from the repository root to check the licensing information.
 
 ## Build
 

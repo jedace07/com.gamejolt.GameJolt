@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 jedace07
+# SPDX-License-Identifier: Apache-2.0
+
 # Downloads the official Game Jolt client on first launch, then runs it.
 # The client's own loader keeps it updated in the app's data directory.
 set -euo pipefail
